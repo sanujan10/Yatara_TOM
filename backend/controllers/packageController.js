@@ -21,6 +21,19 @@ const getPackages = async (req, res) => {
   res.json(packages.map(serializePackage));
 };
 
+// @desc    Get a package by ID
+// @route   GET /api/packages/:id
+// @access  Private
+const getPackageById = async (req, res) => {
+  const packageDocument = await Package.findById(req.params.id);
+
+  if (!packageDocument) {
+    return res.status(404).json({ message: 'Package not found' });
+  }
+
+  res.json(serializePackage(packageDocument));
+};
+
 // @desc    Create a package
 // @route   POST /api/packages
 // @access  Private/Admin/Staff
@@ -84,4 +97,4 @@ const deletePackage = async (req, res) => {
   res.json({ message: 'Package removed' });
 };
 
-module.exports = { getPackages, createPackage, updatePackage, deletePackage };
+module.exports = { getPackages, getPackageById, createPackage, updatePackage, deletePackage };

@@ -1,5 +1,6 @@
 const Booking = require('../models/Booking');
 const { createProfitForBooking } = require('./profitController');
+const { isValidObjectId } = require('mongoose');
 
 const normalizeToDateOnly = (value) => {
   const date = new Date(value);
@@ -36,6 +37,14 @@ const validateBookingDates = (bookingDate, endDate) => {
   }
 
   return null;
+};
+
+const normalizeBookingStatus = (status) => {
+  if (status === 'active') {
+    return 'confirmed';
+  }
+
+  return status;
 };
 
 // @desc    Create a new booking (customer only)
@@ -105,6 +114,10 @@ const getMyBookings = async (req, res) => {
 // @route   GET /api/bookings/:id
 // @access  Private (owner or admin)
 const getBookingById = async (req, res) => {
+  if (!isValidObjectId(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid booking ID' });
+  }
+
   const booking = await Booking.findById(req.params.id)
     .populate('user', 'name email phone')
     .populate('package')
@@ -130,6 +143,10 @@ const getBookingById = async (req, res) => {
 // @route   PUT /api/bookings/:id
 // @access  Private/Admin/Staff
 const updateBooking = async (req, res) => {
+  if (!isValidObjectId(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid booking ID' });
+  }
+
   const booking = await Booking.findById(req.params.id);
 
   if (!booking) {
@@ -157,7 +174,7 @@ const updateBooking = async (req, res) => {
     }
 
     const previousStatus = booking.status;
-    if (req.body.status !== undefined) booking.status = req.body.status;
+    if (req.body.status !== undefined) booking.status = normalizeBookingStatus(req.body.status);
     if (req.body.package !== undefined) booking.package = req.body.package;
     if (req.body.vehicle !== undefined) booking.vehicle = req.body.vehicle;
     if (req.body.bookingDate !== undefined) booking.bookingDate = req.body.bookingDate;
@@ -248,6 +265,10 @@ const updateBooking = async (req, res) => {
 // @route   DELETE /api/bookings/:id
 // @access  Private/Admin
 const deleteBooking = async (req, res) => {
+  if (!isValidObjectId(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid booking ID' });
+  }
+
   const booking = await Booking.findById(req.params.id);
 
   if (booking) {
