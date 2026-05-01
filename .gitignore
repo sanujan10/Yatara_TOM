@@ -1,3 +1,35 @@
-node_modules
-dist
+# dependencies
+node_modules/
+**/node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+*.log
+logs/
+
+# build outputs
+dist/
+build/
+out/
+
+# environment files
 .env
+.env.local
+.env.*.local
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# editor folders
+.vscode/
+.idea/
+
+# Expo / React Native
+.expo/
+.expo-shared/
+
+# native mobile folders
+android/
+ios/
